@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Shopping Cart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+
+        /* Products Grid */
+        #productList {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--border);
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 150px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .product-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .product-price {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button.btn-danger {
+            background-color: var(--danger);
+            width: auto;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        button.btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        /* Cart Table */
+        .cart-container {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            vertical-align: middle;
+        }
+
+        .cart-item-img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #f1f5f9;
+            padding: 5px;
+        }
+
+        .qty-input {
+            width: 70px;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            text-align: center;
+        }
+
+        .total-section {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 30px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .total-label {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            margin-right: 15px;
+        }
+
+        .total-amount {
+            color: var(--primary);
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🛒 Premium Shopping Cart</h1>
+
+    <h2>Discover Products</h2>
+    <div id="productList"></div>
+
+    <h2>Your Cart</h2>
+    <div class="cart-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="cartTable">
+                <!-- Cart items will be rendered here -->
+            </tbody>
+        </table>
+
+        <div class="total-section">
+            <span class="total-label">Grand Total:</span>
+            <span class="total-amount">₹<span id="grandTotal">0</span></span>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- EXPERIMENT 2: Array Management ---
+let cart = [];
+
+const products = [
+    { id: 1, name: "Premium Laptop", price: 65000, image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=300" },
+    { id: 2, name: "Smartphone", price: 42000, image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=300" },
+    { id: 3, name: "Wireless Headphones", price: 8500, image: "pngtree-wireless-headphone-png-image_15830312.png" },
+    { id: 4, name: "Smart Watch", price: 12000, image: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=300" },
+    { id: 5, name: "DSLR Camera", price: 55000, image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=300" },
+    { id: 6, name: "Running Shoes", price: 6000, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300" }
+];
+
+function displayProducts() {
+    const productDiv = document.getElementById("productList");
+    productDiv.innerHTML = "";
+
+    products.forEach((product) => {
+        const productHTML = `
+            <div class="product-card">
+                <img src="${product.image}" class="product-img" alt="${product.name}">
+                <div class="product-name">${product.name}</div>
+                <div class="product-price">₹${product.price.toLocaleString()}</div>
+                <button onclick="addToCart(${product.id})">Add to Cart</button>
+            </div>
+        `;
+        productDiv.innerHTML += productHTML;
+    });
+}
+
+function addToCart(productId) {
+    const product = products.find(p => p.id === productId);
+    
+    // Check if item already exists in cart array
+    const existingItemIndex = cart.findIndex(item => item.id === productId);
+
+    if (existingItemIndex !== -1) {
+        // Update quantity if it exists
+        cart[existingItemIndex].quantity += 1;
+    } else {
+        // Push new item to array
+        cart.push({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            image: product.image,
+            quantity: 1
+        });
+    }
+
+    updateCartUI();
+}
+
+function updateCartUI() {
+    const table = document.getElementById("cartTable");
+    table.innerHTML = "";
+
+    if (cart.length === 0) {
+        table.innerHTML = `<tr><td colspan="6" class="empty-cart">Your cart is currently empty.</td></tr>`;
+        document.getElementById("grandTotal").innerText = "0";
+        return;
+    }
+
+    let grandTotal = 0;
+
+    cart.forEach((item, index) => {
+        const subtotal = item.price * item.quantity;
+        grandTotal += subtotal;
+
+        const row = `
+            <tr>
+                <td><img src="${item.image}" class="cart-item-img" alt="${item.name}"></td>
+                <td style="font-weight: 600;">${item.name}</td>
+                <td>₹${item.price.toLocaleString()}</td>
+                <td>
+                    <input type="number" class="qty-input" value="${item.quantity}" min="1"
+                    onchange="changeQuantity(${index}, this.value)">
+                </td>
+                <td style="font-weight: 600;">₹${subtotal.toLocaleString()}</td>
+                <td>
+                    <button class="btn-danger" onclick="removeItem(${index})">Remove</button>
+                </td>
+            </tr>
+        `;
+        table.innerHTML += row;
+    });
+
+    document.getElementById("grandTotal").innerText = grandTotal.toLocaleString();
+}
+
+function removeItem(index) {
+    // Array splice to remove item
+    cart.splice(index, 1);
+    updateCartUI();
+}
+
+function changeQuantity(index, newQuantity) {
+    const qty = parseInt(newQuantity);
+    if (qty < 1) {
+        removeItem(index);
+    } else {
+        cart[index].quantity = qty;
+        updateCartUI();
+    }
+}
+
+// Initialize UI
+displayProducts();
+updateCartUI();
+
+</script>
+
+</body>
+</html>

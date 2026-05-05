@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management (PostgreSQL)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6; /* Blue */
+            --primary-hover: #2563eb;
+            --bg-color: #eff6ff;
+            --card-bg: #ffffff;
+            --text-main: #1e3a8a;
+            --text-muted: #60a5fa;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --border: #bfdbfe;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--primary), #1e40af);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            width: auto;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>👔 Employee Directory (PostgreSQL)</h1>
+
+    <div class="card">
+        <h2 style="margin-bottom: 15px;">Add New Employee</h2>
+        <form id="addEmployeeForm">
+            <div class="form-grid">
+                <input type="text" id="name" placeholder="Full Name" required>
+                <input type="text" id="position" placeholder="Job Position" required>
+                <input type="number" id="salary" placeholder="Salary ($)" min="0" required>
+            </div>
+            <button type="submit">Add to Database</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom: 15px;">Employee Roster</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Position</th>
+                    <th>Salary</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="employeeTable">
+                <tr><td colspan="5" class="empty-state">Connecting to PostgreSQL...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const API_URL = '/api/employees';
+
+    async function fetchEmployees() {
+        try {
+            const res = await fetch(API_URL);
+            const data = await res.json();
+            
+            if (res.ok) {
+                renderTable(data);
+            } else {
+                showError("Database connection failed. Ensure PostgreSQL is running.");
+            }
+        } catch (error) {
+            showError("Server error. Is the Node server running?");
+        }
+    }
+
+    function showError(msg) {
+        document.getElementById('employeeTable').innerHTML = `<tr><td colspan="5" class="empty-state" style="color:red;">${msg}</td></tr>`;
+    }
+
+    function renderTable(employees) {
+        const tbody = document.getElementById('employeeTable');
+        tbody.innerHTML = '';
+
+        if (employees.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No employees found.</td></tr>';
+            return;
+        }
+
+        employees.forEach(emp => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>#${emp.id}</td>
+                <td style="font-weight: 600;">${emp.name}</td>
+                <td>${emp.position}</td>
+                <td style="color: var(--primary); font-weight: bold;">$${emp.salary}</td>
+                <td>
+                    <button class="btn-danger" onclick="deleteEmployee(${emp.id})">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    document.getElementById('addEmployeeForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const payload = {
+            name: document.getElementById('name').value,
+            position: document.getElementById('position').value,
+            salary: Number(document.getElementById('salary').value)
+        };
+
+        try {
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            
+            document.getElementById('addEmployeeForm').reset();
+            fetchEmployees();
+        } catch (error) {
+            console.error('Failed to save:', error);
+        }
+    });
+
+    async function deleteEmployee(id) {
+        try {
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            fetchEmployees();
+        } catch (error) {
+            console.error('Failed to delete:', error);
+        }
+    }
+
+    fetchEmployees();
+</script>
+
+</body>
+</html>

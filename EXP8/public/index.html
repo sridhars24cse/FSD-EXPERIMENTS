@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Catalog (MongoDB CRUD)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f59e0b; /* Amber */
+            --primary-hover: #d97706;
+            --bg-color: #fffbeb;
+            --card-bg: #ffffff;
+            --text-main: #78350f;
+            --text-muted: #b45309;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --border: #fde68a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--primary), #ea580c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            width: auto;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛒 Product Catalog (MongoDB)</h1>
+
+    <div class="card">
+        <h2 style="margin-bottom: 15px;">Add Product to Database</h2>
+        <form id="addProductForm">
+            <div class="form-grid">
+                <input type="text" id="name" placeholder="Product Name (e.g. Wireless Mouse)" required>
+                <input type="text" id="category" placeholder="Category (e.g. Electronics)" required>
+                <input type="number" id="price" placeholder="Price (₹)" min="0" required>
+                <input type="number" id="stock" placeholder="Stock Quantity" min="0" required>
+            </div>
+            <button type="submit">Save to MongoDB</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom: 15px;">Catalog Inventory</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="productTable">
+                <tr><td colspan="5" class="empty-state">Loading products...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const API_URL = '/api/products';
+
+    async function fetchProducts() {
+        try {
+            const res = await fetch(API_URL);
+            const products = await res.json();
+            renderTable(products);
+        } catch (error) {
+            console.error('Failed to fetch:', error);
+        }
+    }
+
+    function renderTable(products) {
+        const tbody = document.getElementById('productTable');
+        tbody.innerHTML = '';
+
+        if (products.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No products found in MongoDB.</td></tr>';
+            return;
+        }
+
+        products.forEach(p => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="font-weight: 600;">${p.name}</td>
+                <td>${p.category}</td>
+                <td style="color: var(--primary); font-weight: bold;">₹${p.price}</td>
+                <td><span style="background: var(--bg-color); padding: 5px 10px; border-radius: 12px; font-weight: bold; color: var(--text-main);">${p.stock} units</span></td>
+                <td>
+                    <button class="btn-danger" onclick="deleteProduct('${p._id}')">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const payload = {
+            name: document.getElementById('name').value,
+            category: document.getElementById('category').value,
+            price: Number(document.getElementById('price').value),
+            stock: Number(document.getElementById('stock').value)
+        };
+
+        try {
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            
+            document.getElementById('addProductForm').reset();
+            fetchProducts();
+        } catch (error) {
+            console.error('Failed to save:', error);
+        }
+    });
+
+    async function deleteProduct(id) {
+        try {
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            fetchProducts();
+        } catch (error) {
+            console.error('Failed to delete:', error);
+        }
+    }
+
+    // Initial fetch from MongoDB
+    fetchProducts();
+</script>
+
+</body>
+</html>

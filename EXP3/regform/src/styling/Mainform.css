@@ -1,0 +1,99 @@
+.mainform {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 20px 0;
+    gap: 24px;
+}
+
+.mainform h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 3vw, 3.2rem);
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: min(480px, 100%);
+    padding: 40px;
+    border-radius: 32px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 24px 80px rgba(10, 15, 40, 0.25);
+    backdrop-filter: blur(18px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form:hover {
+    transform: translateY(-2px);
+}
+
+.form label {
+    font-size: 0.92rem;
+    color: rgba(248, 250, 252, 0.88);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.form input {
+    width: 100%;
+    padding: 16px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 18px;
+    background: rgba(15, 23, 42, 0.18);
+    color: #f8fafc;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.form input::placeholder {
+    color: rgba(248, 250, 252, 0.6);
+}
+
+.form input:focus {
+    border-color: rgba(96, 165, 250, 0.9);
+    box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.14);
+    background: rgba(15, 23, 42, 0.3);
+}
+
+.regbut {
+    margin-top: 8px;
+    padding: 16px 24px;
+    border: none;
+    border-radius: 999px;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(135deg, #6366f1, #0ea5e9);
+    box-shadow: 0 18px 40px rgba(14, 165, 233, 0.28);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.regbut:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+    box-shadow: 0 22px 48px rgba(14, 165, 233, 0.35);
+}
+
+.regbut:active {
+    transform: translateY(0);
+}
+
+@media (max-width: 640px) {
+    .mainform {
+        padding: 40px 12px;
+    }
+
+    .form {
+        padding: 28px;
+        border-radius: 26px;
+    }
+}

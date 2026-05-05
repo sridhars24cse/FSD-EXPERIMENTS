@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --bg-color: #f0fdf4;
+            --card-bg: #ffffff;
+            --text-main: #064e3b;
+            --text-muted: #34d399;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --border: #a7f3d0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--primary), #047857);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .form-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Inventory Manager API</h1>
+
+    <div class="card">
+        <h2 style="margin-bottom: 15px;">Add New Item</h2>
+        <form id="addItemForm" class="form-group">
+            <input type="text" id="itemName" placeholder="Item Name (e.g. Laptop)" required>
+            <input type="number" id="itemQuantity" placeholder="Quantity" min="1" required>
+            <button type="submit">Add to Inventory</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom: 15px;">Current Inventory</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Item Name</th>
+                    <th>Quantity</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="inventoryTable">
+                <tr><td colspan="4" class="empty-state">Loading inventory...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const API_URL = '/items';
+
+    async function fetchInventory() {
+        try {
+            const res = await fetch(API_URL);
+            const items = await res.json();
+            renderTable(items);
+        } catch (error) {
+            console.error('Failed to fetch inventory:', error);
+        }
+    }
+
+    function renderTable(items) {
+        const tbody = document.getElementById('inventoryTable');
+        tbody.innerHTML = '';
+
+        if (items.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No items in inventory.</td></tr>';
+            return;
+        }
+
+        items.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>#${item.id}</td>
+                <td style="font-weight: 600;">${item.name}</td>
+                <td><span style="background: var(--bg-color); padding: 5px 10px; border-radius: 12px; font-weight: bold; color: var(--primary);">${item.quantity} units</span></td>
+                <td>
+                    <button class="btn-danger" onclick="deleteItem(${item.id})">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    document.getElementById('addItemForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('itemName').value;
+        const quantity = document.getElementById('itemQuantity').value;
+
+        try {
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, quantity: parseInt(quantity) })
+            });
+            
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemQuantity').value = '';
+            fetchInventory();
+        } catch (error) {
+            console.error('Failed to add item:', error);
+        }
+    });
+
+    async function deleteItem(id) {
+        try {
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            fetchInventory();
+        } catch (error) {
+            console.error('Failed to delete item:', error);
+        }
+    }
+
+    // Initial load
+    fetchInventory();
+</script>
+
+</body>
+</html>
